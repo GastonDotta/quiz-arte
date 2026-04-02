@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historia del Arte — Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:         #090806;
+    --surface:    #131009;
+    --card:       #1c1810;
+    --border:     #2d2618;
+    --gold:       #c8a252;
+    --gold-light: #e6cc8a;
+    --gold-dim:   #6e5520;
+    --cream:      #f2e8d4;
+    --cream-dim:  #8c7f6a;
+    --correct:    #3d7a2c;
+    --wrong:      #862929;
+    --correct-bg: rgba(61,122,44,0.18);
+    --wrong-bg:   rgba(134,41,41,0.18);
+
+    /* Accent: overridden per level */
+    --accent:       #c8a252;
+    --accent-light: #e6cc8a;
+    --accent-dim:   #6e5520;
+  }
+
+  /* Level accent overrides */
+  body.lv-intermedio {
+    --accent:       #5f8fbf;
+    --accent-light: #9dc0e8;
+    --accent-dim:   #2e4d6e;
+  }
+  body.lv-avanzado {
+    --accent:       #c05252;
+    --accent-light: #e09090;
+    --accent-dim:   #6e2222;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Lora', Georgia, serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; animation: fadeIn 0.45s ease; }
+  .screen.active { display: flex; }
+
+  @keyframes fadeIn  { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes slideUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ══ SHARED HEADER ══ */
+  .eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 18px;
+    font-family: 'Lora', serif;
+  }
+
+  .divider {
+    width: 70px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 24px auto;
+  }
+
+  /* ══════════════════════════════════════
+     START SCREEN
+  ══════════════════════════════════════ */
+  #start-screen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 48px 24px;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%,  rgba(200,162,82,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 80% 100%, rgba(200,162,82,0.06) 0%, transparent 70%),
+      var(--bg);
+  }
+
+  #start-screen::before {
+    content:'';
+    position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(0deg,  transparent, transparent 60px, rgba(200,162,82,0.025) 60px, rgba(200,162,82,0.025) 61px),
+      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(200,162,82,0.025) 60px, rgba(200,162,82,0.025) 61px);
+    pointer-events:none;
+  }
+
+  .start-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 8vw, 6rem);
+    font-weight: 900;
+    line-height: 0.95;
+    color: var(--cream);
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .start-title em { font-style:italic; color: var(--gold-light); display:block; }
+
+  .start-sub {
+    font-size: 1rem;
+    color: var(--cream-dim);
+    max-width: 380px;
+    font-style: italic;
+    margin-bottom: 10px;
+  }
+
+  .start-why {
+    background: rgba(200,162,82,0.06);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold-dim);
+    padding: 14px 18px;
+    max-width: 460px;
+    margin: 0 auto 20px;
+    text-align: left;
+    font-size: 0.81rem;
+    color: var(--cream-dim);
+    line-height: 1.75;
+  }
+  .start-why strong {
+    color: var(--gold);
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .start-meta {
+    font-size: 0.75rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.05em;
+    margin-bottom: 32px;
+  }
+
+  .btn-main {
+    display: inline-block;
+    padding: 15px 50px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.3s;
+  }
+  .btn-main::before {
+    content:'';
+    position:absolute; inset:0;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  .btn-main:hover::before { transform: scaleX(1); }
+  .btn-main:hover { color: var(--bg); }
+  .btn-main span { position:relative; z-index:1; }
+
+  /* ══════════════════════════════════════
+     LEVEL SELECTOR SCREEN
+  ══════════════════════════════════════ */
+  #level-screen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 48px 24px;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 0%, rgba(200,162,82,0.10) 0%, transparent 70%),
+      var(--bg);
+  }
+
+  .level-cards {
+    display: flex;
+    gap: 14px;
+    margin: 8px auto 28px;
+    max-width: 680px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .level-card {
+    flex: 1;
+    min-width: 170px;
+    max-width: 210px;
+    padding: 28px 18px 22px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.25s, transform 0.25s, background 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .level-card::after {
+    content:'';
+    position:absolute;
+    bottom:0; left:0; right:0;
+    height:2px;
+    transform:scaleX(0);
+    transition:transform 0.3s ease;
+  }
+  .level-card.lc-basic::after   { background: var(--gold); }
+  .level-card.lc-inter::after   { background: #5f8fbf; }
+  .level-card.lc-adv::after     { background: #c05252; }
+
+  .level-card:hover {
+    transform: translateY(-5px);
+    background: rgba(255,255,255,0.02);
+  }
+  .level-card.lc-basic:hover   { border-color: var(--gold-dim); }
+  .level-card.lc-inter:hover   { border-color: #2e4d6e; }
+  .level-card.lc-adv:hover     { border-color: #6e2222; }
+  .level-card:hover::after     { transform: scaleX(1); }
+
+  .lc-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-family: 'Lora', serif;
+  }
+  .lc-basic .lc-label { color: var(--gold); }
+  .lc-inter .lc-label { color: #5f8fbf; }
+  .lc-adv   .lc-label { color: #c05252; }
+
+  .lc-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 8px;
+  }
+
+  .lc-dots {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .lc-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .lc-basic .lc-dot.on  { background: var(--gold); }
+  .lc-inter .lc-dot.on  { background: #5f8fbf; }
+  .lc-adv   .lc-dot.on  { background: #c05252; }
+
+  .lc-desc {
+    font-size: 0.78rem;
+    color: var(--cream-dim);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .lc-count {
+    margin-top: 14px;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--cream-dim);
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  /* ══════════════════════════════════════
+     QUIZ SCREEN
+  ══════════════════════════════════════ */
+  #quiz-screen {
+    flex-direction: column;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 16px 60px;
+    width: 100%;
+  }
+
+  .progress-bar-wrap {
+    position: sticky;
+    top: 0; z-index: 10;
+    background: var(--bg);
+    padding: 18px 0 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 30px;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+  }
+
+  .progress-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--cream-dim);
+  }
+
+  .progress-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .progress-level-badge {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border: 1px solid var(--accent-dim);
+    color: var(--accent);
+  }
+
+  .progress-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.88rem;
+    color: var(--accent);
+  }
+
+  .progress-track {
+    height: 2px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-dim), var(--accent), var(--accent-light));
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+  }
+  .progress-fill::after {
+    content:'';
+    position:absolute; right:0; top:-2px;
+    width:6px; height:6px;
+    background: var(--accent-light);
+    border-radius:50%;
+  }
+
+  /* Question */
+  .question-wrap { animation: slideUp 0.4s ease; }
+
+  .artwork-container {
+    position: relative;
+    margin: 0 auto 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .artwork-frame {
+    padding: 10px;
+    background: linear-gradient(135deg, #2a1e08 0%, #4a3512 30%, #1e1608 60%, #3d2c0e 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(200,162,82,0.55),
+      inset 0 0 0 6px #100d06,
+      inset 0 0 0 7px rgba(200,162,82,0.35),
+      0 22px 70px rgba(0,0,0,0.85);
+    display: inline-block;
+    max-width: 100%;
+  }
+  .artwork-frame img {
+    display: block;
+    max-width: 100%;
+    max-height: 310px;
+    object-fit: contain;
+    width: auto; height: auto;
+  }
+
+  .artwork-no-image {
+    width: 100%; max-width: 480px;
+    height: 160px;
+    background:
+      radial-gradient(ellipse 60% 50% at 30% 50%, rgba(200,162,82,0.12) 0%, transparent 70%),
+      var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+  }
+  .no-img-glyph {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-style: italic;
+    color: var(--gold-dim);
+    user-select: none;
+  }
+
+  .artwork-caption {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--cream-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 9px;
+  }
+
+  .question-number {
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent-dim);
+    margin-bottom: 9px;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.05rem, 3vw, 1.35rem);
+    font-weight: 400;
+    color: var(--cream);
+    line-height: 1.45;
+    margin-bottom: 24px;
+  }
+
+  /* Options */
+  .options-grid { display:flex; flex-direction:column; gap:9px; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Lora', serif;
+    font-size: 0.9rem;
+    color: var(--cream);
+    width: 100%;
+  }
+  .option::before {
+    content:'';
+    position:absolute;
+    left:0; top:0; bottom:0; width:0;
+    background: rgba(200,162,82,0.05);
+    transition: width 0.3s;
+  }
+  .option:not(:disabled):hover { border-color: var(--accent-dim); transform: translateX(4px); }
+  .option:not(:disabled):hover::before { width:100%; }
+  .option:disabled { cursor:default; transform:none; }
+  .option:disabled::before { display:none; }
+
+  .option-letter {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    border: 1px solid var(--accent-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.82rem;
+    color: var(--accent);
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+
+  .option.correct { border-color: var(--correct); background: var(--correct-bg); }
+  .option.correct .option-letter { background: var(--correct); border-color: var(--correct); color:#fff; }
+  .option.wrong   { border-color: var(--wrong);   background: var(--wrong-bg);   }
+  .option.wrong   .option-letter { background: var(--wrong);   border-color: var(--wrong);   color:#fff; }
+
+  /* Explanation */
+  .explanation {
+    margin-top: 18px;
+    padding: 16px 18px;
+    background: rgba(200,162,82,0.05);
+    border: 1px solid var(--accent-dim);
+    border-left: 3px solid var(--accent);
+    animation: slideUp 0.4s ease;
+  }
+  .explanation-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 7px;
+  }
+  .explanation-text {
+    font-size: 0.87rem;
+    color: var(--cream-dim);
+    line-height: 1.75;
+    font-style: italic;
+  }
+
+  .btn-next {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px;
+    background: transparent;
+    border: 1px solid var(--accent-dim);
+    color: var(--accent-light);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.88rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s, border-color 0.25s, color 0.25s;
+  }
+  .btn-next:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+  /* ══════════════════════════════════════
+     RESULTS SCREEN
+  ══════════════════════════════════════ */
+  #results-screen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 48px 24px;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(200,162,82,0.10) 0%, transparent 70%),
+      var(--bg);
+  }
+
+  .results-score-display {
+    position: relative;
+    width: 170px; height: 170px;
+    margin: 0 auto 24px;
+  }
+  .results-score-display svg { transform: rotate(-90deg); }
+  .score-track { fill:none; stroke:var(--border); stroke-width:3; }
+  .score-ring  { fill:none; stroke:var(--accent); stroke-width:3; stroke-linecap:round;
+                 stroke-dasharray:452; stroke-dashoffset:452;
+                 transition: stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1); }
+
+  .score-center {
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:2px;
+  }
+  .score-num   { font-family:'Playfair Display',serif; font-size:2.8rem; font-weight:700; line-height:1; color:var(--cream); }
+  .score-denom { font-size:0.72rem; color:var(--accent-dim); letter-spacing:0.1em; }
+
+  .results-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    font-weight: 700;
+    font-style: italic;
+    color: var(--accent-light);
+    margin-bottom: 8px;
+  }
+  .results-desc {
+    font-size: 0.92rem;
+    color: var(--cream-dim);
+    max-width: 380px;
+    font-style: italic;
+    line-height: 1.75;
+    margin-bottom: 28px;
+  }
+
+  .results-breakdown {
+    display: flex;
+    gap: 28px;
+    justify-content: center;
+    margin-bottom: 32px;
+  }
+  .breakdown-stat { text-align:center; }
+  .breakdown-num  { font-family:'Playfair Display',serif; font-size:1.7rem; font-weight:700; display:block; }
+  .breakdown-label{ font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--cream-dim); }
+  .stat-correct .breakdown-num { color:#5aaa42; }
+  .stat-wrong   .breakdown-num { color:#bb4444; }
+  .stat-pct     .breakdown-num { color:var(--accent); }
+
+  .results-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-secondary {
+    display: inline-block;
+    padding: 12px 28px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--cream-dim);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--cream-dim); color: var(--cream); }
+
+  .hidden { display:none !important; }
+
+  @media (max-width: 480px) {
+    .artwork-frame img { max-height: 210px; }
+    .level-card { min-width: 140px; }
+    .start-title { font-size: 2.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ START ══ -->
+<section id="start-screen" class="screen active">
+  <p class="eyebrow">Museo Interactivo</p>
+  <h1 class="start-title">Historia<br><em>del Arte</em></h1>
+  <div class="divider"></div>
+  <p class="start-sub">¿Podés identificar las obras que cambiaron la historia de la humanidad?</p>
+  <div class="start-why">
+    <strong>¿Por qué con imágenes?</strong>
+    El arte es visual por naturaleza. Ver la obra entrena el ojo a reconocerla y crea memoria visual. No alcanza con saber el nombre — hay que conocer la pieza. Cada pregunta muestra la imagen real para que aprendas a leerla.
+  </div>
+  <p class="start-meta">60 obras en el banco · 3 niveles · 15 preguntas por partida</p>
+  <button class="btn-main" onclick="show('level-screen')"><span>Elegir nivel</span></button>
+</section>
+
+<!-- ══ LEVEL SELECTOR ══ -->
+<section id="level-screen" class="screen">
+  <p class="eyebrow">Seleccioná tu nivel</p>
+  <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.6rem,4vw,2.4rem);font-weight:700;color:var(--cream);margin-bottom:6px;">¿Cuánto sabés?</h2>
+  <p style="font-size:0.88rem;color:var(--cream-dim);font-style:italic;margin-bottom:28px;">Cada nivel tiene su propio banco de 20 preguntas</p>
+
+  <div class="level-cards">
+    <!-- BÁSICO -->
+    <div class="level-card lc-basic" onclick="startQuiz('basico')">
+      <p class="lc-label">Nivel 1</p>
+      <h3 class="lc-name">Básico</h3>
+      <div class="lc-dots">
+        <div class="lc-dot on"></div>
+        <div class="lc-dot"></div>
+        <div class="lc-dot"></div>
+      </div>
+      <p class="lc-desc">Las grandes obras del canon universal. Perfectas para quien está descubriendo el arte.</p>
+      <p class="lc-count">15 preguntas aleatorias</p>
+    </div>
+
+    <!-- INTERMEDIO -->
+    <div class="level-card lc-inter" onclick="startQuiz('intermedio')">
+      <p class="lc-label">Nivel 2</p>
+      <h3 class="lc-name">Intermedio</h3>
+      <div class="lc-dots">
+        <div class="lc-dot on"></div>
+        <div class="lc-dot on"></div>
+        <div class="lc-dot"></div>
+      </div>
+      <p class="lc-desc">Contexto histórico, técnicas y movimientos. Para quien ya conoce los clásicos.</p>
+      <p class="lc-count">15 preguntas aleatorias</p>
+    </div>
+
+    <!-- AVANZADO -->
+    <div class="level-card lc-adv" onclick="startQuiz('avanzado')">
+      <p class="lc-label">Nivel 3</p>
+      <h3 class="lc-name">Avanzado</h3>
+      <div class="lc-dots">
+        <div class="lc-dot on"></div>
+        <div class="lc-dot on"></div>
+        <div class="lc-dot on"></div>
+      </div>
+      <p class="lc-desc">Mecenas, fechas exactas, terminología y obras menos conocidas. Solo para expertos.</p>
+      <p class="lc-count">15 preguntas aleatorias</p>
+    </div>
+  </div>
+
+  <button class="btn-secondary" onclick="show('start-screen')">← Volver</button>
+</section>
+
+<!-- ══ QUIZ ══ -->
+<section id="quiz-screen" class="screen">
+  <div class="progress-bar-wrap">
+    <div class="progress-info">
+      <span class="progress-label" id="progress-label">Pregunta 1 de 15</span>
+      <div class="progress-right">
+        <span class="progress-level-badge" id="level-badge">Básico</span>
+        <span class="progress-score" id="progress-score">0 correctas</span>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+  <div id="question-wrap"></div>
+</section>
+
+<!-- ══ RESULTS ══ -->
+<section id="results-screen" class="screen">
+  <p class="eyebrow" id="results-eyebrow">Resultado · Básico</p>
+  <div class="results-score-display">
+    <svg width="170" height="170" viewBox="0 0 170 170">
+      <circle class="score-track" cx="85" cy="85" r="72"/>
+      <circle class="score-ring"  cx="85" cy="85" r="72" id="score-ring"/>
+    </svg>
+    <div class="score-center">
+      <span class="score-num"   id="score-num">0</span>
+      <span class="score-denom" id="score-denom">de 15</span>
+    </div>
+  </div>
+
+  <h2 class="results-title" id="results-title">—</h2>
+  <p  class="results-desc"  id="results-desc">—</p>
+  <div class="divider"></div>
+
+  <div class="results-breakdown">
+    <div class="breakdown-stat stat-correct">
+      <span class="breakdown-num" id="stat-correct">0</span>
+      <span class="breakdown-label">Correctas</span>
+    </div>
+    <div class="breakdown-stat stat-wrong">
+      <span class="breakdown-num" id="stat-wrong">0</span>
+      <span class="breakdown-label">Incorrectas</span>
+    </div>
+    <div class="breakdown-stat stat-pct">
+      <span class="breakdown-num" id="stat-pct">0%</span>
+      <span class="breakdown-label">Precisión</span>
+    </div>
+  </div>
+
+  <div class="results-actions">
+    <button class="btn-main"      onclick="restartQuiz()"><span>Jugar de nuevo</span></button>
+    <button class="btn-secondary" onclick="show('level-screen')">Cambiar nivel</button>
+  </div>
+</section>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  BANCO DE PREGUNTAS
+// ══════════════════════════════════════════════════════════
+
+const Q = {
+
+// ── BÁSICO (20) ──────────────────────────────────────────
+basico: [
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/402px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg",
+    caption: "Retrato, c.1503–1519 · Louvre, París",
+    question: "¿Quién pintó este célebre retrato?",
+    options: ["Miguel Ángel", "Rafael Sanzio", "Leonardo da Vinci", "Sandro Botticelli"],
+    correct: 2,
+    explanation: "La Mona Lisa (c.1503–1519) es la obra más famosa de Leonardo da Vinci. Su enigmática sonrisa y la técnica del sfumato —transiciones suaves sin contornos definidos— la convirtieron en el retrato más estudiado de la historia. Se exhibe en el Louvre, donde atrae a millones de visitantes cada año."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/606px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
+    caption: "Óleo sobre tela, 1889 · MoMA, Nueva York",
+    question: "¿Cómo se llama esta famosa pintura de Van Gogh?",
+    options: ["Los girasoles", "Iris en el jardín", "La noche estrellada", "Terraza de café"],
+    correct: 2,
+    explanation: "La noche estrellada (1889) fue pintada desde la ventana del asilo de Saint-Paul-de-Mausole en Saint-Rémy. El cielo en espiral y las estrellas vibrantes reflejan la angustia interior de Van Gogh, quien atravesaba una crisis mental severa. Es hoy una de las piezas más icónicas del MoMA de Nueva York."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg/422px-Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg",
+    caption: "Óleo, temple y pastel, 1893 · Galería Nacional, Oslo",
+    question: "¿Quién creó esta imagen símbolo de la angustia existencial?",
+    options: ["Paul Gauguin", "Edvard Munch", "Ernst Kirchner", "Vincent van Gogh"],
+    correct: 1,
+    explanation: "El grito (1893) del noruego Edvard Munch es uno de los iconos más reconocibles del Expresionismo. Munch describió haberlo inspirado en un paseo al atardecer donde sintió 'un grito infinito que atravesaba la naturaleza'. Existen cuatro versiones; la más famosa está en la Galería Nacional de Oslo."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Las_Meninas_01.jpg/560px-Las_Meninas_01.jpg",
+    caption: "Óleo sobre tela, 1656 · Museo del Prado, Madrid",
+    question: "¿Qué gran maestro español pintó Las Meninas?",
+    options: ["Francisco de Goya", "El Greco", "Diego Velázquez", "Bartolomé Murillo"],
+    correct: 2,
+    explanation: "Las Meninas (1656) de Diego Velázquez es considerada una de las obras más complejas y fascinantes de toda la historia del arte. El pintor se retrata a sí mismo trabajando, mientras un espejo al fondo refleja al rey Felipe IV y la reina Mariana. Un juego de miradas que desafía al espectador."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Sandro_Botticelli_046.jpg/614px-Sandro_Botticelli_046.jpg",
+    caption: "Temple sobre tela, c.1484–1486 · Galería Uffizi, Florencia",
+    question: "¿A qué período artístico pertenece El nacimiento de Venus?",
+    options: ["Barroco", "Romanticismo", "Arte medieval", "Renacimiento"],
+    correct: 3,
+    explanation: "El nacimiento de Venus (c.1484–1486) de Sandro Botticelli es una obra cumbre del Renacimiento italiano. Encargada probablemente por los Médici, celebra el ideal neoplatónico de la Belleza como manifestación de lo divino. La Venus emergiendo del mar es hoy símbolo universal del período."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg/960px-Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg",
+    caption: "Fresco, c.1508–1512 · Vaticano, Roma",
+    question: "¿En qué edificio se puede ver La creación de Adán de Miguel Ángel?",
+    options: ["Basílica de San Pedro", "Galería Uffizi", "Capilla Sixtina", "Palacio del Louvre"],
+    correct: 2,
+    explanation: "La Creación de Adán es parte del ciclo de frescos del techo de la Capilla Sixtina, pintados por Miguel Ángel entre 1508 y 1512 por encargo del Papa Julio II. El gesto de los dedos casi tocándose es uno de los más reproducidos de toda la historia del arte."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg/620px-Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg",
+    caption: "Óleo sobre tela, 1906 · Art Institute of Chicago",
+    question: "¿A qué movimiento artístico pertenece Claude Monet?",
+    options: ["Postimpresionismo", "Fauvismo", "Cubismo", "Impresionismo"],
+    correct: 3,
+    explanation: "Claude Monet fue la figura central del Impresionismo. Su serie de Nenúfares —más de 250 pinturas— fue creada entre 1896 y 1926 en su jardín de Giverny. Al final de su vida, Monet pintaba con cataratas, lo que dotó a las últimas obras de una abstracción extraordinaria."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/The_Night_Watch_-_HD.jpg/622px-The_Night_Watch_-_HD.jpg",
+    caption: "Óleo sobre tela, 1642 · Rijksmuseum, Ámsterdam",
+    question: "¿En qué museo se conserva La ronda de noche de Rembrandt?",
+    options: ["Stedelijk Museum", "Louvre", "Rijksmuseum", "Tate Modern"],
+    correct: 2,
+    explanation: "La ronda de noche (1642) de Rembrandt van Rijn mide casi 4 × 4,5 metros y es la pieza central del Rijksmuseum de Ámsterdam. Su uso revolucionario del claroscuro y la composición dinámica con figuras en movimiento rompió todas las convenciones del retrato grupal de época."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Michelangelo%27s_David_-_right_view_2.jpg/343px-Michelangelo%27s_David_-_right_view_2.jpg",
+    caption: "Mármol, 1501–1504 · Galleria dell'Accademia, Florencia",
+    question: "¿Qué material usó Miguel Ángel para esculpir el David?",
+    options: ["Bronce dorado", "Granito", "Mármol de Carrara", "Alabastro"],
+    correct: 2,
+    explanation: "El David (1501–1504) fue tallado por Miguel Ángel a los 26 años a partir de un solo bloque de mármol blanco de Carrara de 5,17 metros, que había sido abandonado por otros escultores durante 25 años. Hoy se conserva en la Galleria dell'Accademia de Florencia."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg/597px-%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg",
+    caption: "Fresco, 1509–1511 · Estancias Vaticanas, Roma",
+    question: "¿Quién pintó La escuela de Atenas en el Vaticano?",
+    options: ["Leonardo da Vinci", "Miguel Ángel", "Rafael Sanzio", "Tiziano"],
+    correct: 2,
+    explanation: "Rafael pintó La escuela de Atenas (1509–1511) en las Estancias Vaticanas para el Papa Julio II. El fresco retrata a los grandes filósofos griegos, con Platón y Aristóteles en el centro. Se cree que Rafael usó a sus contemporáneos como modelos: Leonardo sería Platón y Miguel Ángel sería Heráclito."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/399px-1665_Girl_with_a_Pearl_Earring.jpg",
+    caption: "Óleo sobre tela, c.1665 · Mauritshuis, La Haya",
+    question: "¿De qué país era Johannes Vermeer, el autor de La joven de la perla?",
+    options: ["Alemania", "Bélgica", "Francia", "Países Bajos"],
+    correct: 3,
+    explanation: "Vermeer fue un maestro neerlandés del siglo XVII conocido por sus interiores íntimos y su magistral manejo de la luz. La joven de la perla (c.1665) es apodada la 'Mona Lisa del Norte' por su mirada directa y enigmática. La identidad de la modelo sigue siendo un misterio."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Vincent_van_Gogh_-_Sunflowers_-_VGM_F458.jpg/380px-Vincent_van_Gogh_-_Sunflowers_-_VGM_F458.jpg",
+    caption: "Óleo sobre tela, 1888 · Van Gogh Museum, Ámsterdam",
+    question: "¿Quién pintó Los girasoles?",
+    options: ["Claude Monet", "Paul Gauguin", "Vincent van Gogh", "Paul Cézanne"],
+    correct: 2,
+    explanation: "Van Gogh pintó varias series de girasoles en Arlés en 1888, como decoración para el cuarto de huéspedes de Paul Gauguin en el llamado 'Estudio del Sur'. Usó variaciones de amarillo sin precedentes y consideraba al girasol 'su flor'."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Tsunami_by_hokusai_19th_century.jpg/800px-Tsunami_by_hokusai_19th_century.jpg",
+    caption: "Xilografía, c.1831 · Colecciones diversas",
+    question: "¿De qué país es Katsushika Hokusai, autor de La gran ola de Kanagawa?",
+    options: ["China", "Corea", "Vietnam", "Japón"],
+    correct: 3,
+    explanation: "La gran ola de Kanagawa (c.1831) de Katsushika Hokusai es la xilografía japonesa más reconocida del mundo. Forma parte de la serie 36 vistas del Monte Fuji, donde la montaña sagrada aparece diminuta al fondo. Influyó enormemente en el Impresionismo europeo, que admiraba el arte japonés."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Eug%C3%A8ne_Delacroix_-_La_libert%C3%A9_guidant_le_peuple.jpg/800px-Eug%C3%A8ne_Delacroix_-_La_libert%C3%A9_guidant_le_peuple.jpg",
+    caption: "Óleo sobre tela, 1830 · Louvre, París",
+    question: "¿Quién pintó La libertad guiando al pueblo?",
+    options: ["Édouard Manet", "Gustave Courbet", "Eugène Delacroix", "Jean-Auguste Ingres"],
+    correct: 2,
+    explanation: "La libertad guiando al pueblo (1830) de Eugène Delacroix conmemora la Revolución de Julio de 1830 en Francia. La figura alegórica de la Libertad con la bandera tricolor y el fusil es una de las imágenes más poderosas del Romanticismo. En el cuadro, Delacroix se retrató a sí mismo como el hombre del sombrero de copa."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Rodin_TheThinker.jpg/543px-Rodin_TheThinker.jpg",
+    caption: "Bronce, 1904 · Musée Rodin, París",
+    question: "¿Qué escultor francés creó El pensador?",
+    options: ["Constantin Brancusi", "Gian Lorenzo Bernini", "Auguste Rodin", "Alberto Giacometti"],
+    correct: 2,
+    explanation: "El pensador (1904) de Auguste Rodin es la escultura moderna más reconocida del mundo. Originalmente concebida como parte de La puerta del infierno (inspirada en la Divina Comedia de Dante), la figura meditabunda es hoy símbolo universal de la contemplación y el pensamiento."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg/471px-The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg",
+    caption: "Óleo y pan de oro, 1907–1908 · Belvedere, Viena",
+    question: "¿Quién pintó El beso, obra cumbre del Simbolismo vienés?",
+    options: ["Egon Schiele", "Oskar Kokoschka", "Gustav Klimt", "Franz Marc"],
+    correct: 2,
+    explanation: "El beso (1907–1908) es la obra más célebre de Gustav Klimt y máxima expresión de su período dorado. Klimt usó pan de oro real, influido por los mosaicos bizantinos y el arte japonés. La pareja entrelazada en una aureola dorada sobre un fondo floral se convirtió en símbolo universal del amor romántico."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Leonardo_da_Vinci_%281452-1519%29_-_The_Last_Supper_%281495-1498%29.jpg/640px-Leonardo_da_Vinci_%281452-1519%29_-_The_Last_Supper_%281495-1498%29.jpg",
+    caption: "Temple sobre yeso, 1495–1498 · Milán",
+    question: "¿Quién pintó La Última Cena en Milán?",
+    options: ["Rafael", "Tiziano", "Tintoretto", "Leonardo da Vinci"],
+    correct: 3,
+    explanation: "La Última Cena (1495–1498) de Leonardo da Vinci decora el refectorio del convento de Santa Maria delle Grazie en Milán. Mide 4,6 × 8,8 metros y fue declarada Patrimonio de la Humanidad. Leonardo no la pintó al fresco sino sobre yeso seco, lo que causó su deterioro temprano."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/The_Garden_of_earthly_delights.jpg/447px-The_Garden_of_earthly_delights.jpg",
+    caption: "Óleo sobre tabla (tríptico), c.1490–1510 · Museo del Prado",
+    question: "¿En qué museo español se conserva El jardín de las delicias?",
+    options: ["Museo Reina Sofía", "Museo del Prado", "Museo Thyssen", "Museo de Bellas Artes de Bilbao"],
+    correct: 1,
+    explanation: "El jardín de las delicias de El Bosco se conserva en el Museo del Prado de Madrid, adonde llegó de la colección real española. El tríptico muestra el Paraíso, un jardín de placeres mundanos y el Infierno. Sus criaturas fantásticas lo convierten en una obra única e irremplazable del arte flamenco."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Francisco_de_Goya%2C_Saturno_devorando_a_su_hijo_%281819-1823%29.jpg/450px-Francisco_de_Goya%2C_Saturno_devorando_a_su_hijo_%281819-1823%29.jpg",
+    caption: "Óleo sobre yeso trasladado a tela, c.1819–1823 · Prado, Madrid",
+    question: "¿Qué artista español pintó Saturno devorando a su hijo?",
+    options: ["Diego Velázquez", "El Greco", "Francisco de Goya", "José de Ribera"],
+    correct: 2,
+    explanation: "Saturno devorando a su hijo (c.1819–1823) es una de las 'pinturas negras' de Francisco de Goya, realizadas directamente sobre las paredes de su casa (la Quinta del Sordo) cuando el artista tenía más de 70 años. Es una de las imágenes más perturbadoras y expresivas de toda la historia del arte."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Venus_de_Milo_Louvre_Ma399_n4.jpg/395px-Venus_de_Milo_Louvre_Ma399_n4.jpg",
+    caption: "Mármol, c.130–100 a.C. · Louvre, París",
+    question: "¿En qué museo se expone la Venus de Milo?",
+    options: ["Museo Vaticano", "Museo Nacional de Atenas", "Museo del Louvre", "Museo Británico"],
+    correct: 2,
+    explanation: "La Venus de Milo (c.130–100 a.C.) fue descubierta en 1820 en la isla griega de Milos y cedida al rey Luis XVIII de Francia, quien la donó al Louvre. Sus brazos se perdieron durante o después de su hallazgo; nadie sabe cuál era su posición original, lo que potencia su misterio."
+  }
+],
+
+// ── INTERMEDIO (20) ──────────────────────────────────────
+intermedio: [
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Monet_-_Impression%2C_Sunrise.jpg/540px-Monet_-_Impression%2C_Sunrise.jpg",
+    caption: "Óleo sobre tela, 1872 · Musée Marmottan, París",
+    question: "¿De dónde viene el término 'Impresionismo' como nombre del movimiento artístico?",
+    options: ["Del manifiesto fundador escrito por Degas", "Del crítico Louis Leroy burlándose del título de esta obra de Monet", "Del nombre de la galería donde se hizo la primera exposición", "De la forma en que los artistas mezclaban los colores"],
+    correct: 1,
+    explanation: "En 1874, el crítico Louis Leroy publicó una reseña burlesca titulando irónicamente al grupo 'impresionistas', en referencia al cuadro Impresión, sol naciente (1872) de Monet. El insulto fue adoptado con orgullo por los propios artistas. Esta pequeña obra de 48×63 cm, pintada en el puerto de Le Havre, terminó bautizando a todo un movimiento."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884-86.jpg/554px-A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884-86.jpg",
+    caption: "Óleo sobre tela, 1884–1886 · Art Institute of Chicago",
+    question: "¿Qué revolucionaria técnica inventó Georges Seurat en Un domingo en La Grande Jatte?",
+    options: ["Sfumato", "Chiaroscuro", "Puntillismo o divisionismo", "Gouache"],
+    correct: 2,
+    explanation: "Seurat desarrolló el Puntillismo (o divisionismo): aplicar miles de puntos de color puro cuya mezcla ocurre en el ojo del observador, no en la paleta. La obra tardó dos años en completarse y mide más de 3 metros de ancho. Representa el puente entre el Impresionismo y el Arte Moderno."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Self-portrait_with_Bandaged_Ear.jpg/399px-Self-portrait_with_Bandaged_Ear.jpg",
+    caption: "Autorretrato, 1889 · Courtauld Gallery, Londres",
+    question: "¿En qué ciudad del sur de Francia Van Gogh se cortó la oreja en diciembre de 1888?",
+    options: ["Marsella", "Aviñón", "Arlés", "Niza"],
+    correct: 2,
+    explanation: "En diciembre de 1888, en Arlés, Van Gogh se cortó parte de su oreja izquierda tras una crisis y una disputa con Paul Gauguin. Van Gogh entregó el trozo de oreja en un sobre a una mujer local. Este autorretrato lo pintó días después del incidente, demostrando una voluntad creativa extraordinaria."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Leonardo_da_Vinci_%281452-1519%29_-_The_Last_Supper_%281495-1498%29.jpg/640px-Leonardo_da_Vinci_%281452-1519%29_-_The_Last_Supper_%281495-1498%29.jpg",
+    caption: "Temple sobre yeso, 1495–1498 · Santa Maria delle Grazie, Milán",
+    question: "¿Quién encargó La Última Cena a Leonardo da Vinci?",
+    options: ["El Papa Alejandro VI", "Lorenzo de Médici", "Ludovico Sforza, duque de Milán", "Francisco I de Francia"],
+    correct: 2,
+    explanation: "Ludovico Sforza, duque de Milán, encargó La Última Cena para el refectorio del convento de Santa Maria delle Grazie. Leonardo no usó fresco sino temple sobre yeso seco —lo que permitía mayor detalle— pero causó que la obra comenzara a deteriorarse incluso en vida del artista."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Da_Vinci_Vitruve_Luc_Viatour.jpg/399px-Da_Vinci_Vitruve_Luc_Viatour.jpg",
+    caption: "Pluma y tinta, c.1490 · Gallerie dell'Accademia, Venecia",
+    question: "¿Qué ilustra El hombre de Vitruvio de Leonardo da Vinci?",
+    options: ["El movimiento de los planetas", "Las proporciones ideales del cuerpo humano según la geometría", "El sistema muscular humano", "Las proporciones de un templo romano"],
+    correct: 1,
+    explanation: "El hombre de Vitruvio (c.1490) ilustra las proporciones ideales del cuerpo según el arquitecto romano Vitruvio: la figura inscrita simultáneamente en un círculo y un cuadrado. Para Leonardo, las proporciones del cuerpo humano reflejaban el orden matemático del universo. Es el ícono definitivo del Renacimiento."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Paul_Gauguin_-_D%27o%C3%B9_venons-nous_%3F_Que_sommes-nous_%3F_O%C3%B9_allons-nous_%3F.jpg/800px-Paul_Gauguin_-_D%27o%C3%B9_venons-nous_%3F_Que_sommes-nous_%3F_O%C3%B9_allons-nous_%3F.jpg",
+    caption: "Óleo sobre tela, 1897 · Museo de Bellas Artes, Boston",
+    question: "¿Cuál es el título completo de esta obra de Paul Gauguin, pintada en Tahití?",
+    options: ["¿Dónde vamos, qué somos, de dónde venimos?", "¿De dónde venimos? ¿Qué somos? ¿Adónde vamos?", "¿Qué somos? ¿De dónde venimos? ¿Adónde iremos?", "¿Quiénes somos? ¿De dónde llegamos? ¿Hacia dónde?"],
+    correct: 1,
+    explanation: "¿De dónde venimos? ¿Qué somos? ¿Adónde vamos? (1897) es la obra más ambiciosa de Paul Gauguin, pintada en Tahití. Gauguin la consideró su testamento artístico e intentó suicidarse poco después de completarla. El friso monumental explora el ciclo de la vida humana en un lenguaje pictórico primitivo e intensamente poético."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/The_Fighting_Temeraire%2C_JMW_Turner%2C_National_Gallery.jpg/800px-The_Fighting_Temeraire%2C_JMW_Turner%2C_National_Gallery.jpg",
+    caption: "Óleo sobre tela, 1839 · National Gallery, Londres",
+    question: "¿A qué movimiento artístico pertenece El Temerario de J.M.W. Turner?",
+    options: ["Neoclasicismo", "Realismo", "Romanticismo", "Impresionismo"],
+    correct: 2,
+    explanation: "El Temerario (1839) de J.M.W. Turner es la obra más amada de Gran Bretaña según múltiples encuestas. Pertenece al Romanticismo y muestra al legendario navío de guerra siendo remolcado a desguace, con un atardecer melancólico que simboliza el fin de una era. Turner fue pionero en pintar la luz y la atmósfera."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Death_of_Marat_by_David.jpg/600px-Death_of_Marat_by_David.jpg",
+    caption: "Óleo sobre tela, 1793 · Musées Royaux, Bruselas",
+    question: "¿Qué acontecimiento histórico representa La muerte de Marat de Jacques-Louis David?",
+    options: ["La Revolución Americana", "La Revolución Francesa", "La Revolución Industrial inglesa", "Las guerras napoleónicas"],
+    correct: 1,
+    explanation: "La muerte de Marat (1793) de Jacques-Louis David muestra al líder revolucionario Jean-Paul Marat asesinado en su bañera por Charlotte Corday en pleno Terror de la Revolución Francesa. David era amigo de Marat y pintó la obra como propaganda revolucionaria. Su composición, inspirada en los Cristos yacentes barrocos, es de una simplicidad devastadora."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Vassily_Kandinsky%2C_1923_-_Composition_8%2C_huile_sur_toile%2C_140_cm_x_201_cm%2C_Mus%C3%A9e_Guggenheim%2C_New_York.jpg/800px-Vassily_Kandinsky%2C_1923_-_Composition_8%2C_huile_sur_toile%2C_140_cm_x_201_cm%2C_Mus%C3%A9e_Guggenheim%2C_New_York.jpg",
+    caption: "Óleo sobre tela, 1923 · Museo Guggenheim, Nueva York",
+    question: "¿Qué logro histórico se le atribuye a Wassily Kandinsky, autor de esta obra?",
+    options: ["Inventar el collage", "Pintar la primera obra abstracta de la historia", "Fundar el movimiento Dadaísta", "Crear el primer mural al aire libre"],
+    correct: 1,
+    explanation: "Wassily Kandinsky es considerado el padre de la abstracción en el arte occidental. Su Primera acuarela abstracta (c.1910) marca el momento en que la pintura abandona por primera vez la representación de la realidad. Kandinsky creía que el color y la forma podían expresar emociones directamente, como la música."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg/569px-Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg",
+    caption: "Óleo sobre tela, c.1818 · Kunsthalle Hamburg",
+    question: "¿A qué movimiento artístico pertenece El caminante sobre el mar de nubes de Caspar David Friedrich?",
+    options: ["Neoclasicismo", "Impresionismo", "Romanticismo", "Simbolismo"],
+    correct: 2,
+    explanation: "El caminante sobre el mar de nubes (c.1818) de Caspar David Friedrich es la imagen más representativa del Romanticismo alemán. La figura de espaldas contemplando el paisaje brumoso simboliza la relación del ser humano con la naturaleza sublime e inabarcable. Friedrich influenció a generaciones de artistas que exploraron lo interior y lo espiritual."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/El_Tres_de_Mayo%2C_by_Francisco_de_Goya%2C_from_Prado_thin_black_margin.jpg/800px-El_Tres_de_Mayo%2C_by_Francisco_de_Goya%2C_from_Prado_thin_black_margin.jpg",
+    caption: "Óleo sobre tela, 1814 · Museo del Prado, Madrid",
+    question: "¿Qué evento histórico retrata El tres de mayo de 1808 de Goya?",
+    options: ["La batalla de Waterloo", "Los fusilamientos de civiles españoles por tropas napoleónicas", "La Inquisición española", "La Guerra de Independencia americana"],
+    correct: 1,
+    explanation: "El tres de mayo de 1808 (1814) de Goya muestra los fusilamientos de civiles madrileños por las tropas napoleónicas de Murat. La figura del hombre de camisa blanca con los brazos en cruz es una de las imágenes más poderosas del arte antibelicista. Influyó directamente en Manet, Picasso y toda la pintura de denuncia posterior."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Van_Eyck_-_Arnolfini_Portrait.jpg/450px-Van_Eyck_-_Arnolfini_Portrait.jpg",
+    caption: "Óleo sobre tabla, 1434 · National Gallery, Londres",
+    question: "¿Qué detalle oculto y famoso tiene el Retrato Arnolfini de Jan van Eyck?",
+    options: ["Un retrato del pintor oculto en el fondo del cuadro", "Un espejo convexo al fondo que refleja la escena completa —y al propio Van Eyck—", "Una inscripción secreta en el vestido de la mujer", "Un gato casi invisible bajo la cama"],
+    correct: 1,
+    explanation: "El Retrato Arnolfini (1434) contiene un convexo espejo al fondo que refleja toda la escena desde el otro lado, incluyendo al pintor Jan van Eyck y otra figura. Sobre el espejo, Van Eyck escribió en latín 'Johannes de Eyck fuit hic' (Jan van Eyck estuvo aquí). Es uno de los detalles más ingeniosos y debatidos de toda la historia del arte."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg/800px-The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg",
+    caption: "Óleo sobre tela, 1599–1600 · San Luigi dei Francesi, Roma",
+    question: "¿Qué técnica pictórica es la firma estilística de Caravaggio en esta obra?",
+    options: ["Sfumato (transiciones brumosas)", "Puntillismo (puntos de color puro)", "Tenebrismo (contrastes extremos de luz y sombra)", "Aguada (dilución extrema de la pintura)"],
+    correct: 2,
+    explanation: "Caravaggio fue el maestro del tenebrismo: el uso de contrastes dramáticos entre luz intensa y oscuridad absoluta para dotar de teatralidad y emoción a las escenas. La vocación de San Mateo (1599–1600) muestra un rayo de luz divina cortando la penumbra de una taberna. Su influencia en el Barroco europeo fue inmensa."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/El_Greco_-_View_of_Toledo_-_Google_Art_Project.jpg/800px-El_Greco_-_View_of_Toledo_-_Google_Art_Project.jpg",
+    caption: "Óleo sobre tela, c.1600 · MET, Nueva York",
+    question: "¿Por qué razón Doménikos Theotokópoulos era conocido como 'El Greco'?",
+    options: ["Porque pintaba en estilo griego antiguo", "Porque nació en la isla de Creta (Grecia)", "Porque viajó a Grecia durante su carrera", "Porque hablaba griego en Toledo"],
+    correct: 1,
+    explanation: "Doménikos Theotokópoulos (1541–1614) fue apodado El Greco ('el griego') porque nació en la isla de Creta. Estudió en Venecia con Tiziano, luego en Roma, y finalmente se estableció en Toledo, España. Su estilo, con figuras alargadas y colores irreales, influyó siglos después en el Expresionismo y en Pablo Picasso."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Les_joueurs_de_cartes_%28C%C3%A9zanne%29_-_Courtauld.jpg/600px-Les_joueurs_de_cartes_%28C%C3%A9zanne%29_-_Courtauld.jpg",
+    caption: "Óleo sobre tela, c.1892–1896 · Courtauld Gallery, Londres",
+    question: "¿A qué movimiento artístico posterior inspiró fundamentalmente la obra de Paul Cézanne?",
+    options: ["Surrealismo", "Impresionismo tardío", "Cubismo", "Fauvismo"],
+    correct: 2,
+    explanation: "Cézanne es llamado 'el padre del arte moderno'. Su método de descomponer los objetos en planos geométricos y su obsesión por la estructura formal inspiraron directamente el Cubismo de Picasso y Braque. Sus jugadores de cartas son una de sus series más célebres, pintada en cinco versiones de 1892 a 1896."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Piet_Mondriaan%2C_1930_-_Mondrian_Composition_II_in_Red%2C_Blue%2C_and_Yellow.jpg/394px-Piet_Mondriaan%2C_1930_-_Mondrian_Composition_II_in_Red%2C_Blue%2C_and_Yellow.jpg",
+    caption: "Óleo sobre tela, 1930 · Kunsthaus Zürich",
+    question: "¿A qué movimiento artístico pertenece Piet Mondrian y sus composiciones de líneas negras y colores primarios?",
+    options: ["Dadaísmo", "Neoplasticismo o De Stijl", "Constructivismo ruso", "Arte concreto"],
+    correct: 1,
+    explanation: "Mondrian desarrolló el Neoplasticismo (o De Stijl, 'El Estilo') junto al arquitecto Theo van Doesburg en los Países Bajos. Su visión era que el arte debía reducirse a sus elementos más puros: líneas horizontales y verticales, colores primarios (rojo, azul, amarillo) y acromáticos (negro, blanco, gris). Influyó profundamente en el diseño y la arquitectura modernos."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Jean-Fran%C3%A7ois_Millet_-_The_Angelus.jpg/480px-Jean-Fran%C3%A7ois_Millet_-_The_Angelus.jpg",
+    caption: "Óleo sobre tela, 1857–1859 · Musée d'Orsay, París",
+    question: "¿Qué famoso artista surrealista estaba obsesionado con El ángelus de Millet?",
+    options: ["René Magritte", "Joan Miró", "Salvador Dalí", "Max Ernst"],
+    correct: 2,
+    explanation: "Salvador Dalí estaba obsesionado con El ángelus de Millet y llegó a pedir que lo analizaran con rayos X, creyendo que los campesinos no rezaban por la cosecha sino sobre la tumba de su hijo enterrado allí. La obra apareció repetidamente en sus pinturas y escritos. El psicoanálisis de una obra de arte llevado al extremo."
+  },
+  {
+    image: null,
+    caption: null,
+    question: "¿En qué ciudad italiana nació el Renacimiento en el siglo XV?",
+    options: ["Roma", "Venecia", "Nápoles", "Florencia"],
+    correct: 3,
+    explanation: "Florencia fue la cuna del Renacimiento, impulsada por el mecenazgo de la familia Médici. Lorenzo de Médici —'Il Magnifico'— financió a artistas como Botticelli, Donatello, Leonardo y el joven Miguel Ángel. La revolución intelectual y artística allí nacida colocó al ser humano en el centro del universo."
+  },
+  {
+    image: null,
+    caption: null,
+    question: "¿Qué significa el término 'sfumato', técnica que Leonardo da Vinci perfeccionó en la Mona Lisa?",
+    options: ["Brillo intenso mediante barnices", "Transición gradual y brumosa entre tonos sin contornos definidos", "Uso del negro puro para las sombras", "Pinceladas visibles y expresivas"],
+    correct: 1,
+    explanation: "El sfumato (del italiano 'esfumado', de fumo: humo) crea transiciones imperceptibles entre luz y sombra, sin líneas de contorno. La sonrisa de la Mona Lisa es el ejemplo más célebre: aparece o desaparece según dónde enfoca el ojo el espectador. Leonardo tardó décadas en dominarlo, aplicando capas casi transparentes con los propios dedos."
+  },
+  {
+    image: null,
+    caption: null,
+    question: "¿Cuál es la obra de arte más cara jamás vendida en una subasta pública?",
+    options: ["Las mujeres de Argel — Picasso", "Salvator Mundi — Leonardo da Vinci", "Interchange — de Kooning", "Nafea Faa Ipoipo — Gauguin"],
+    correct: 1,
+    explanation: "Salvator Mundi, atribuido a Leonardo da Vinci (c.1500), se vendió en Christie's Nueva York en noviembre de 2017 por 450,3 millones de dólares. La autoría exclusiva de Leonardo sigue siendo debatida; algunos expertos creen fue completada con colaboradores de su taller. Hoy en manos de Arabia Saudita, su paradero exacto es incierto."
+  }
+],
+
+// ── AVANZADO (20) ────────────────────────────────────────
+avanzado: [
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg/960px-Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg",
+    caption: "Fresco, 1508–1512 · Capilla Sixtina, Vaticano",
+    question: "¿Qué Papa encargó a Miguel Ángel pintar la Capilla Sixtina?",
+    options: ["León X", "Clemente VII", "Julio II", "Alejandro VI"],
+    correct: 2,
+    explanation: "El Papa Julio II (Giuliano della Rovere) encargó el techo de la Capilla Sixtina a Miguel Ángel en 1508. Miguel Ángel, que se consideraba ante todo escultor y no pintor, aceptó a regañadientes. Trabajó en el fresco de 1.100 m² durante cuatro años, mayormente solo y con enormes dificultades físicas."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Las_Meninas_01.jpg/560px-Las_Meninas_01.jpg",
+    caption: "Óleo sobre tela, 1656 · Museo del Prado, Madrid",
+    question: "¿En qué año exacto pintó Velázquez Las Meninas?",
+    options: ["1643", "1649", "1656", "1664"],
+    correct: 2,
+    explanation: "Las Meninas fue pintada en 1656, cuando Velázquez era pintor de cámara de Felipe IV. La obra tiene aproximadamente 3,18 × 2,76 metros. El filósofo Michel Foucault dedicó el capítulo inaugural de Las palabras y las cosas (1966) a analizar su complejísima estructura de representación y miradas."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/402px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg",
+    caption: "Retrato, c.1503–1519 · Louvre, París",
+    question: "¿En qué año fue robada la Mona Lisa del Louvre?",
+    options: ["1897", "1911", "1925", "1938"],
+    correct: 1,
+    explanation: "La Mona Lisa fue robada el 21 de agosto de 1911 por el italiano Vincenzo Peruggia, exempleado del Louvre que la escondió en su apartamento durante dos años. El robo hizo que la pintura se convirtiera en la más famosa del mundo: antes del robo, era célebre entre expertos, pero el escándalo la volvió universalmente conocida."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/606px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
+    caption: "Óleo sobre tela, 1889 · MoMA, Nueva York",
+    question: "¿Cómo se llamaba el hermano de Van Gogh que lo apoyó económicamente toda su vida?",
+    options: ["Willem", "Theo", "Cornelius", "Jan"],
+    correct: 1,
+    explanation: "Theo van Gogh fue el sostén económico y emocional de Vincent durante toda su carrera artística. Los más de 600 cartas que se enviaron son uno de los documentos más ricos de la historia del arte. Theo murió apenas seis meses después que Vincent, en enero de 1891. Ambos están enterrados juntos en Auvers-sur-Oise, Francia."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Van_Eyck_-_Arnolfini_Portrait.jpg/450px-Van_Eyck_-_Arnolfini_Portrait.jpg",
+    caption: "Óleo sobre tabla, 1434 · National Gallery, Londres",
+    question: "¿Qué técnica pictórica perfeccionó Jan van Eyck, permitiéndole lograr estos detalles extraordinarios?",
+    options: ["La pintura al fresco", "La pintura al óleo sobre tabla", "El temple al huevo", "La encáustica con cera"],
+    correct: 1,
+    explanation: "Jan van Eyck fue uno de los grandes perfeccionadores de la pintura al óleo, técnica que permitía capas translúcidas superpuestas, secado lento y una riqueza de detalles imposible con el temple. Los textiles, reflejos, joyas y el espejo convexo del Retrato Arnolfini son un alarde de esta técnica. Durante siglos, se creyó erróneamente que Van Eyck había inventado la pintura al óleo."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg/800px-The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg",
+    caption: "Óleo sobre tela, 1599–1600 · San Luigi dei Francesi, Roma",
+    question: "¿Cuál era el nombre real de Caravaggio?",
+    options: ["Marco Antonio Merisi", "Michelangelo Merisi", "Giovanni Battista Longhi", "Pietro da Caravaggio"],
+    correct: 1,
+    explanation: "Caravaggio era el apodo de Michelangelo Merisi (1571–1610), tomado del pueblo lombardo donde creció. Su nombre completo era Michelangelo Merisi da Caravaggio. En 1606 mató a un hombre en una pelea en Roma y huyó de la ciudad, pasando sus últimos años como fugitivo en Nápoles, Malta, Sicilia y Cerdeña."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Albrecht_D%C3%BCrer_-_1500_self-portrait_%28High_resolution_and_detail%29.jpg/400px-Albrecht_D%C3%BCrer_-_1500_self-portrait_%28High_resolution_and_detail%29.jpg",
+    caption: "Óleo sobre tabla, 1500 · Alte Pinakothek, Múnich",
+    question: "¿Qué pose iconográfica imita deliberadamente el autorretrato de Albrecht Dürer de 1500?",
+    options: ["La pose del Apolo de Belvedere", "La pose frontal de los Pantocrátor de Cristo en el arte cristiano", "La pose del Discóbolo griego", "La pose sedente del pensador de Rodin"],
+    correct: 1,
+    explanation: "En su autorretrato de 1500, Dürer se pintó frontalmente con la mano levantada imitando los retratos de Cristo Pantocrátor del arte bizantino y románico. Era el año 1500 —fin de milenio— y Dürer quiso afirmar que el artista creador comparte algo divino. Fue un acto de audacia y ego que escandalizó a muchos contemporáneos."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg/620px-Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg",
+    caption: "Óleo sobre tela, 1906 · Art Institute of Chicago",
+    question: "¿Cuántas pinturas aproximadas componen la serie de Nenúfares de Claude Monet?",
+    options: ["Alrededor de 50", "Alrededor de 100", "Más de 250", "Exactamente 36"],
+    correct: 2,
+    explanation: "La serie de Nenúfares supera las 250 pinturas, creadas entre 1896 y 1926 en el jardín de Giverny. Las últimas y más grandes obras —los paneles decorativos del Orangerie de París, donados por Monet al Estado francés— miden hasta 91 metros de longitud y fueron concebidas como una 'capilla del agua' que envuelve al espectador."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/The_Garden_of_earthly_delights.jpg/447px-The_Garden_of_earthly_delights.jpg",
+    caption: "Tríptico, c.1490–1510 · Museo del Prado, Madrid",
+    question: "¿Cuál era el nombre real de El Bosco (Hieronymus Bosch)?",
+    options: ["Hieronymus van Aken", "Jan van der Bos", "Pieter de Bosch", "Herman van Eyck"],
+    correct: 0,
+    explanation: "El Bosco adoptó su nombre artístico de 's-Hertogenbosch (abreviado Bosch), ciudad de los Países Bajos donde nació y vivió toda su vida. Su nombre real era Hieronymus van Aken. Trabajó a finales del siglo XV e inicios del XVI, y su universo fantástico siguió siendo misterioso incluso para sus contemporáneos."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/399px-1665_Girl_with_a_Pearl_Earring.jpg",
+    caption: "Óleo sobre tela, c.1665 · Mauritshuis, La Haya",
+    question: "¿Qué herramienta óptica se cree que usó Vermeer para lograr la extraordinaria precisión de sus composiciones?",
+    options: ["Un pantógrafo", "Una cámara oscura", "Un espejo parabólico", "Un cuadrícula de proyección"],
+    correct: 1,
+    explanation: "Investigadores como Philip Steadman y David Hockney han argumentado que Vermeer usaba una cámara oscura —un dispositivo que proyecta la imagen de la escena sobre una superficie— para trazar con precisión sus composiciones. Las manchas de luz borrosas (bokeh óptico) en sus pinturas serían imposibles a simple vista, pero características de una lente."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Eug%C3%A8ne_Delacroix_-_La_libert%C3%A9_guidant_le_peuple.jpg/800px-Eug%C3%A8ne_Delacroix_-_La_libert%C3%A9_guidant_le_peuple.jpg",
+    caption: "Óleo sobre tela, 1830 · Louvre, París",
+    question: "¿Qué revolución específica retrata La libertad guiando al pueblo de Delacroix?",
+    options: ["La Gran Revolución Francesa de 1789", "Las Tres Gloriosas de julio de 1830", "La Revolución de 1848", "La Comuna de París de 1871"],
+    correct: 1,
+    explanation: "La obra retrata las 'Tres Gloriosas': los tres días de revolución del 27, 28 y 29 de julio de 1830 que derrocaron al rey Carlos X de Francia. Delacroix no participó en los combates pero pintó la obra meses después como testimonio apasionado. La figura de la Libertad es alegórica —no retrata a ninguna mujer real."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg/597px-%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg",
+    caption: "Fresco, 1509–1511 · Estancias Vaticanas, Roma",
+    question: "¿A qué edad murió Rafael Sanzio, el autor de La escuela de Atenas?",
+    options: ["44 años", "37 años", "29 años", "51 años"],
+    correct: 1,
+    explanation: "Rafael murió el 6 de abril de 1520 con tan solo 37 años —se dice que de fiebre tras una extenuante jornada de trabajo. A pesar de su corta vida, fue arquitecto jefe de San Pedro, director de las excavaciones arqueológicas romanas y pintó algunas de las obras más influyentes del Renacimiento. Fue enterrado en el Panteón de Roma."
+  },
+  {
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Piet_Mondriaan%2C_1930_-_Mondrian_Composition_II_in_Red%2C_Blue%2C_and_Yellow.jpg/394px-Piet_Mondriaan%2C_1930_-_Mondrian_Composition_II_in_Red%2C_Blue%2C_and_Yellow.jpg",
+    caption: "Óleo sobre tela, 1930 · Kunsthaus Zürich",
+    question: "¿Cómo se llama el movimiento artístico y de diseño fundado por Mondrian y Theo van Doesburg?",
+    options: ["Constructivismo", "De Stijl (El Estilo)", "Bauhaus", "Art Déco"],
+    correct: 1,
+    explanation: "De Stijl ('El Estilo') fue un movimiento artístico neerlandés fundado en 1917 por Mondrian y Theo van Doesburg. Su estética de líneas rectas, ángulos de 90°, colores primarios y blanco/negro/gris fue profundamente influyente en la arquitectura, el diseño industrial y el diseño gráfico del siglo XX. El arquitecto Rietveld y la Bauhaus tomaron mucho de De Stijl."
+  },
+  {
+    image: null,
+    caption: null,
+    question: "¿Qué es el 'chiaroscuro' en pintura?",
+    options: ["Una técnica de mezclado de pigmentos con aceites aromáticos", "El uso de fuertes contrastes entre luz y sombra para dar volumen y dramatismo", "Un tipo de barniz transparente aplicado sobre el óleo seco", "La técnica de superponer capas de color translúcido"],
+    correct: 1,
+    explanation: "El chiaroscuro (del italiano chiaro: claro, oscuro: oscuro) es el uso dramático del contraste entre zonas iluminadas y zonas en sombra profunda. Leonardo lo perfeccionó con sutileza, Caravaggio lo llevó al extremo teatral del tenebrismo. Es una de las herramientas fundamentales para crear la ilusión de volumen y profundidad en pintura."
+  },
+  {
+    image: null,
+    caption: null,
+    question: "¿Cuál era el mecenas principal de Botticelli cuando pintó El nacimiento de Venus?",
+    options: ["Lorenzo de Médici 'Il Magnifico'", "Lorenzo di Pierfrancesco de Médici", "El Papa Sixto IV", "Ludovico Sforza de Milán"],
+    correct: 1,
+    explanation: "El nacimiento de Venus fue encargado probablemente por Lorenzo di Pierfrancesco de Médici, primo menor de Lorenzo el Magnífico. Este joven mecenas también encargó La Primavera a Botticelli. El círculo neoplatónico de Florencia, en torno a los Médici, creía que la Belleza era el camino hacia lo divino, lo que explica la temática mitológica de estas obras."
+  },
+  {
+    image: null,
+    caption: null,
+    question: "¿Cuántos años trabajó aproximadamente Miguel Ángel en el techo de la Capilla Sixtina?",
+    options: ["Dos años", "Cuatro años", "Siete años", "Diez años"],
+    correct: 1,
+    explanation: "Miguel Ángel trabajó en el techo de la Capilla Sixtina durante aproximadamente cuatro años (1508–1512), mayormente solo o con un equipo mínimo. La obra cubre unos 1.100 m² con 300 figuras. Treinta años después volvió para pintar El juicio final en la pared del altar (1536–1541), otra obra monumental de escala similar."
+  },
+  {
+    image: null,
+    caption: null,
+    question: "¿Qué es el 'tenebrismo' y quién lo popularizó?",
+    options: ["Técnica de pintar de noche para capturar la luz artificial, popularizada por Turner", "Estilo con fondos oscuros casi totales y luz muy concentrada, popularizado por Caravaggio", "Pintura de temas oscuros y macabros, popularizada por Goya", "Uso del negro como único color para las sombras, desarrollado por Rembrandt"],
+    correct: 1,
+    explanation: "El tenebrismo —del italiano tenebroso: oscuro— es una variante extrema del chiaroscuro: los fondos son casi completamente negros y la luz cae concentradamente sobre los sujetos, como un foco teatral. Caravaggio fue su gran inventor y difusor. La técnica influyó enormemente en el Barroco europeo: Ribera, Zurbarán y Rembrandt son herederos directos."
+  },
+  {
+    image: null,
+    caption: null,
+    question: "¿Qué movimiento artístico se desarrolló como reacción directa contra el Impresionismo?",
+    options: ["Modernismo", "Cubismo", "Postimpresionismo", "Expresionismo"],
+    correct: 2,
+    explanation: "El Postimpresionismo no fue un movimiento unificado sino el nombre dado a los artistas que, partiendo del Impresionismo, lo superaron en distintas direcciones: Cézanne hacia la estructura, Seurat hacia la ciencia del color, Van Gogh hacia la emoción y Gauguin hacia lo primitivo y simbólico. Cada uno abrió un camino que definiría el arte del siglo XX."
+  },
+  {
+    image: null,
+    caption: null,
+    question: "¿Cuáles son las dimensiones aproximadas de la Mona Lisa, la obra más famosa del mundo?",
+    options: ["120 × 90 cm (grande, como se imagina la gente)", "77 × 53 cm (similar a una hoja A2)", "200 × 150 cm (mural de gran formato)", "40 × 30 cm (pequeña como un libro)"],
+    correct: 1,
+    explanation: "La Mona Lisa mide solo 77 × 53 cm —sorprendentemente pequeña para ser la pintura más famosa del mundo. Muchos visitantes del Louvre se sorprenden al verla detrás de su vitrina blindada rodeada de multitudes. Su fama global es inversamente proporcional a su tamaño físico, lo que dice mucho sobre el poder de las imágenes reproducidas."
+  },
+  {
+    image: null,
+    caption: null,
+    question: "¿Cuántas pinturas vendió Van Gogh en vida, según los registros históricos?",
+    options: ["Ninguna", "Solo una: La viña roja", "Unas doce obras", "Más de treinta"],
+    correct: 1,
+    explanation: "Según los registros históricos más aceptados, Van Gogh vendió solo una pintura en vida: La viña roja (1888), adquirida por Anna Boch en Bruselas en 1890 por 400 francos. Sin embargo, investigadores recientes sugieren que podría haber vendido algunas obras más. Van Gogh murió en 1890 sin conocer el reconocimiento que llegaría décadas después."
+  }
+]
+
+}; // fin Q
+
+// ══════════════════════════════════════
+//  ESTADO DEL JUEGO
+// ══════════════════════════════════════
+let questions    = [];
+let currentIndex = 0;
+let score        = 0;
+let answered     = false;
+let currentLevel = 'basico';
+
+const LEVEL_LABELS = { basico:'Básico', intermedio:'Intermedio', avanzado:'Avanzado' };
+
+// ══════════════════════════════════════
+//  UTILIDADES
+// ══════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const el = document.getElementById(id);
+  el.style.display = 'flex';
+  requestAnimationFrame(() => el.classList.add('active'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════
+//  QUIZ
+// ══════════════════════════════════════
+function startQuiz(level) {
+  currentLevel = level;
+  questions    = shuffle(Q[level]).slice(0, 15);
+  currentIndex = 0;
+  score        = 0;
+  answered     = false;
+
+  // Set level accent
+  document.body.className = level === 'basico' ? '' :
+                            level === 'intermedio' ? 'lv-intermedio' : 'lv-avanzado';
+
+  document.getElementById('level-badge').textContent  = LEVEL_LABELS[level];
+  document.getElementById('results-eyebrow').textContent = 'Resultado · ' + LEVEL_LABELS[level];
+
+  show('quiz-screen');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q     = questions[currentIndex];
+  const total = questions.length;
+  answered = false;
+
+  document.getElementById('progress-label').textContent = `Pregunta ${currentIndex + 1} de ${total}`;
+  document.getElementById('progress-score').textContent = `${score} correcta${score !== 1 ? 's' : ''}`;
+  document.getElementById('progress-fill').style.width  = `${(currentIndex / total) * 100}%`;
+
+  const letters = ['A','B','C','D'];
+
+  const imgHtml = q.image
+    ? `<div class="artwork-container">
+         <div class="artwork-frame">
+           <img src="${q.image}" alt="Obra de arte"
+                onerror="this.closest('.artwork-container').style.display='none'">
+         </div>
+         ${q.caption ? `<p class="artwork-caption">${q.caption}</p>` : ''}
+       </div>`
+    : `<div class="artwork-container">
+         <div class="artwork-no-image"><span class="no-img-glyph">?</span></div>
+       </div>`;
+
+  const optsHtml = q.options.map((opt, i) =>
+    `<button class="option" id="opt-${i}" onclick="selectAnswer(${i})">
+       <span class="option-letter">${letters[i]}</span>
+       <span>${opt}</span>
+     </button>`
+  ).join('');
+
+  document.getElementById('question-wrap').innerHTML = `
+    <div class="question-wrap">
+      ${imgHtml}
+      <p class="question-number">Pregunta ${currentIndex + 1} — ${LEVEL_LABELS[currentLevel]}</p>
+      <p class="question-text">${q.question}</p>
+      <div class="options-grid">${optsHtml}</div>
+      <div class="explanation hidden" id="explanation-box">
+        <p class="explanation-label">Contexto de la obra</p>
+        <p class="explanation-text" id="explanation-text"></p>
+        <button class="btn-next" onclick="nextQuestion()">
+          ${currentIndex + 1 < total ? 'Siguiente pregunta →' : 'Ver resultados'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function selectAnswer(index) {
+  if (answered) return;
+  answered = true;
+
+  const q    = questions[currentIndex];
+  const opts = document.querySelectorAll('.option');
+
+  opts.forEach(btn => btn.disabled = true);
+  opts[q.correct].classList.add('correct');
+  if (index === q.correct) { score++; }
+  else { opts[index].classList.add('wrong'); }
+
+  document.getElementById('progress-score').textContent = `${score} correcta${score !== 1 ? 's' : ''}`;
+  document.getElementById('explanation-text').textContent = q.explanation;
+  document.getElementById('explanation-box').classList.remove('hidden');
+
+  setTimeout(() => {
+    document.getElementById('explanation-box').scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }, 100);
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= questions.length) { showResults(); }
+  else {
+    window.scrollTo({ top: 0, behavior:'smooth' });
+    setTimeout(renderQuestion, 150);
+  }
+}
+
+// ══════════════════════════════════════
+//  RESULTADOS
+// ══════════════════════════════════════
+function showResults() {
+  show('results-screen');
+
+  const total = questions.length;
+  const pct   = Math.round((score / total) * 100);
+  const wrong = total - score;
+
+  document.getElementById('score-num').textContent     = score;
+  document.getElementById('score-denom').textContent   = `de ${total}`;
+  document.getElementById('stat-correct').textContent  = score;
+  document.getElementById('stat-wrong').textContent    = wrong;
+  document.getElementById('stat-pct').textContent      = `${pct}%`;
+
+  // Ring animation: r=72 → circumference = 452.4
+  const circ   = 2 * Math.PI * 72;
+  const offset = circ - (score / total) * circ;
+  document.getElementById('score-ring').style.strokeDasharray  = circ;
+  document.getElementById('score-ring').style.strokeDashoffset = circ;
+  setTimeout(() => {
+    document.getElementById('score-ring').style.strokeDashoffset = offset;
+  }, 200);
+
+  const LEVELS = {
+    basico: [
+      { min:15, title:"¡Perfecto!",              desc:"Sin errores en el nivel básico. Tus ojos están entrenados. ¿Te animás al intermedio?" },
+      { min:12, title:"Muy bien",                desc:"Un sólido conocimiento de las grandes obras. Casi perfecto." },
+      { min:9,  title:"Bien",                    desc:"Reconocés los clásicos. Con un poco más de práctica llegás al nivel siguiente." },
+      { min:6,  title:"Empezando",               desc:"El mundo del arte tiene mucho por ofrecerte. Cada obra conocida es una ventana nueva." },
+      { min:0,  title:"Primer paso",             desc:"¡Todo gran conocedor empezó desde cero! Este quiz es el inicio del viaje." }
+    ],
+    intermedio: [
+      { min:15, title:"Experto",                 desc:"Nivel intermedio perfecto. Conocés el contexto detrás de las obras. ¿Te animás al avanzado?" },
+      { min:12, title:"Conocedor",               desc:"Muy por encima del promedio. Dominás la historia del arte con soltura." },
+      { min:9,  title:"Aficionado avanzado",     desc:"Buena base de contexto histórico. Los detalles más finos todavía se te escapan." },
+      { min:6,  title:"En camino",               desc:"Sabés más de lo que creés. Seguí explorando museos y libros de arte." },
+      { min:0,  title:"Buen intento",            desc:"El nivel intermedio es exigente. ¡Intentalo de nuevo y vas a mejorar!" }
+    ],
+    avanzado: [
+      { min:15, title:"Maestro del Arte",        desc:"Impecable en el nivel más difícil. Deberías trabajar en un museo." },
+      { min:12, title:"Historiador del Arte",    desc:"Extraordinario. Solo los expertos más formados llegan a este puntaje." },
+      { min:9,  title:"Curador en potencia",     desc:"Conocés los detalles finos que escapan a la mayoría. Muy destacado." },
+      { min:6,  title:"Especialista",            desc:"El nivel avanzado pone a prueba incluso a los entendidos. Muy buen resultado." },
+      { min:0,  title:"Valiente",                desc:"El nivel avanzado es para muy pocos. ¡El intento ya es un mérito!" }
+    ]
+  };
+
+  const level = LEVELS[currentLevel].find(l => score >= l.min);
+  document.getElementById('results-title').textContent = level.title;
+  document.getElementById('results-desc').textContent  = level.desc;
+}
+
+function restartQuiz() {
+  document.getElementById('score-ring').style.strokeDashoffset =
+    document.getElementById('score-ring').style.strokeDasharray;
+  startQuiz(currentLevel);
+}
+</script>
+</body>
+</html>
